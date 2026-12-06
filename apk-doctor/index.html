@@ -47,7 +47,7 @@ async function inspect(file){
  if(names.reduce((n,k)=>n+zip[k].length,0)>500*1024*1024)throw Error('APK expands beyond the 500 MB safety limit.');
  if(!zip['AndroidManifest.xml'])throw Error('AndroidManifest.xml is missing; this is not a complete APK.');
  const z=zip['AndroidManifest.xml'],parsed=parseManifest(z.buffer.slice(z.byteOffset,z.byteOffset+z.byteLength)),m=parsed.manifest,s=parsed.uses;
- const abis=[...new Set(names.filter(n=>n.startsWith('lib/')).map(n=>n.split('/')[1]).filter(Boolean))].sort(),dex=names.filter(n=>/^classes\\d*\\.dex$/.test(n)).sort(),sig=names.filter(n=>/^META-INF\\/.*\\.(RSA|DSA|EC|SF)$/i.test(n)),scheme=schemes(buf),min=Number(s.minSdkVersion||0)||null,target=Number(s.targetSdkVersion||0)||null;
+ const abis=[...new Set(names.filter(n=>n.startsWith('lib/')).map(n=>n.split('/')[1]).filter(Boolean))].sort(),dex=names.filter(n=>/^classes\d*\.dex$/.test(n)).sort(),sig=names.filter(n=>/^META-INF\/.*\.(RSA|DSA|EC|SF)$/i.test(n)),scheme=schemes(buf),min=Number(s.minSdkVersion||0)||null,target=Number(s.targetSdkVersion||0)||null;
  const findings=[];if(min&&min>33)findings.push(['blocker','Minimum Android version exceeds Android 13','Requires API '+min+'; Android 13 is API 33.']);else findings.push(['ok','Minimum Android version','Minimum SDK: '+(min||'not specified')+'.']);
  findings.push(['info','Target Android version','Target SDK: '+(target||'not specified')+'. A high target SDK alone does not prove the cause of an installation failure.']);
  findings.push(['info','CPU architecture',abis.length?'Native ABIs: '+abis.join(', '):'No native libraries found; normal for many pure Java/Kotlin apps.']);
