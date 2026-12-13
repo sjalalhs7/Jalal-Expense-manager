@@ -61,6 +61,20 @@ jobs:
           "$APKSIGNER" verify --verbose --print-certs "$APK"
           sha256sum "$APK"
 
+      - name: Install and launch on Android 13 emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          script: |
+            adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+            adb shell am force-stop com.jalal.expensemanager || true
+            adb shell monkey -p com.jalal.expensemanager 1
+            sleep 5
+            adb shell pidof com.jalal.expensemanager
+
       - name: Verify Play bundle signing status
         run: |
           AAB="android/app/build/outputs/bundle/release/app-release.aab"
