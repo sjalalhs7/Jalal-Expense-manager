@@ -18,7 +18,9 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # Pin to the stable GitHub-hosted image while the Android emulator action
+    # is incompatible with the newer ubuntu-latest runner image.
+    runs-on: ubuntu-24.04
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -68,6 +70,7 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_2
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect
           script: |
             adb install -r android/app/build/outputs/apk/debug/app-debug.apk
             adb shell am force-stop com.jalal.expensemanager || true
